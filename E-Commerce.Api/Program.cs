@@ -1,5 +1,9 @@
 
 using Domain.Contracts;
+using E_Commerce.Api.Extensions;
+using E_Commerce.Api.Factories;
+using E_Commerce.Api.Middleware;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Presistence.Data;
 using Presistence.Repositories;
@@ -17,25 +21,19 @@ namespace E_Commerce.Api
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
+            builder.Services.AddWepApiServices();
 
-            builder.Services.AddControllers();
-            // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-            builder.Services.AddEndpointsApiExplorer();
-            builder.Services.AddSwaggerGen();
-            builder.Services.AddDbContext<StoreDbContext>(options =>
-            options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
-             
-            builder.Services.AddScoped<IDataSeeding, DataSeeding>();
-            builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
-            builder.Services.AddScoped<IServiceManager, ServiceManager>();  
-            builder.Services.AddAutoMapper(c => { },typeof(AssemplyRefrenceProf).Assembly);
+            builder.Services.AddInfrastructureService(builder.Configuration);
+
+            //coreservice
+            builder.Services.AddCoreService();
+            
             var app = builder.Build();
-             using var Scope=app.Services.CreateScope();
-            var objectdataseeding=Scope.ServiceProvider.GetRequiredService<IDataSeeding>();
-           await objectdataseeding.SeedDataAsync();
-         
-           
+            await app.SeedDatabaseAsync();
+
+
             // Configure the HTTP request pipeline.
+            app.UseMiddleware<GlobalExceptionHandelingMiddleware>();
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();

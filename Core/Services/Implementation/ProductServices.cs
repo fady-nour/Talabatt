@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using Domain.Contracts;
 using Domain.Entities.ProductModule;
+using Domain.Exceptions;
 using Services.Abstraction.Contract;
 using Services.Specifcations;
 using Shared;
@@ -47,8 +48,9 @@ namespace Services.Implementation
         {
             var spec = new ProductWithBrandAndTypeSpecifications(id);
             var productResult = await _unitofwork.GetRepository<Product, int>().GetByIdAsync(spec);
-            var productDtoResult = _mapper.Map<ProductResultDto>(productResult);
-            return productDtoResult;
+            //var productDtoResult = _mapper.Map<ProductResultDto>(productResult);
+            //return productDtoResult;
+            return productResult is  null?throw new ProductNotFoundException(id) : _mapper.Map<ProductResultDto>(productResult);
         }
     }
 }
