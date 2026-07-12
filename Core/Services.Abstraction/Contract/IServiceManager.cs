@@ -9,5 +9,8 @@ namespace Services.Abstraction.Contract
     public interface IServiceManager
     {
         public  IProductServices ProductServices { get; }
+        public  IBasketServices BasketServices { get; }
+         public IAuthenticationService AuthenticationService { get; }
+
     }
 }

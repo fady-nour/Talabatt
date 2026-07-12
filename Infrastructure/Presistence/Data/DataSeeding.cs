@@ -1,4 +1,6 @@
 ﻿using Domain.Contracts;
+using Domain.Entities.IdentityModule;
+using Microsoft.AspNetCore.Identity;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -9,7 +11,8 @@ using System.Threading.Tasks;
 
 namespace Presistence.Data
 {
-    public class DataSeeding(StoreDbContext _dbcontext) : IDataSeeding
+    public class DataSeeding(StoreDbContext _dbcontext,UserManager<User> _userManager,
+        RoleManager<IdentityRole>  _roleManager) : IDataSeeding
     {
         public async Task SeedDataAsync()
         {
@@ -50,5 +53,70 @@ namespace Presistence.Data
             }
            
         }
+
+        public async Task SeedIdentityDataAsync()
+        {
+            if (!await _roleManager.RoleExistsAsync("Admin"))
+            {
+                await _roleManager.CreateAsync(new IdentityRole("Admin"));
+            }
+
+            if (!await _roleManager.RoleExistsAsync("SuperAdmin"))
+            {
+                await _roleManager.CreateAsync(new IdentityRole("SuperAdmin"));
+            }
+
+            var adminEmail = "Fadynour194@gmail.com";
+
+            var admin = await _userManager.FindByEmailAsync(adminEmail);
+
+            if (admin is null)
+            {
+                admin = new User
+                {
+                    DisplayName = "Admin",
+                    UserName = adminEmail,
+                    Email = adminEmail,
+                    PhoneNumber = "01066762584"
+                };
+
+                var result = await _userManager.CreateAsync(admin, "P@ssw0rd");
+
+                if (!result.Succeeded)
+                {
+                    var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+                    throw new Exception(errors);
+                }
+
+                await _userManager.AddToRoleAsync(admin, "Admin");
+            }
+
+            var superAdminEmail = "Fadynour196@gmail.com";
+
+            var superAdmin = await _userManager.FindByEmailAsync(superAdminEmail);
+
+            if (superAdmin is null)
+            {
+                superAdmin = new User
+                {
+                    DisplayName = "SuperAdmin",
+                    UserName = superAdminEmail,
+                    Email = superAdminEmail,
+                    PhoneNumber = "01280859833"
+                };
+
+                var result = await _userManager.CreateAsync(superAdmin, "Pa$$w0rd");
+
+                if (!result.Succeeded)
+                {
+                    var errors = string.Join(", ", result.Errors.Select(e => e.Description));
+                    throw new Exception(errors);
+                }
+
+                await _userManager.AddToRoleAsync(superAdmin, "SuperAdmin");
+            }
+        }
+
     }
-}
+    }
+

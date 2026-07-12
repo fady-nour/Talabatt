@@ -9,8 +9,8 @@ namespace Domain.Contracts
 {
     public interface IBasketRepository
     {
-        public Task<CustomerBasket?> CraeteOrUpdateBasketAsync(CustomerBasket basket, TimeSpan? timeToLife);
+        public Task<CustomerBasket?> CraeteOrUpdateBasketAsync(CustomerBasket basket, TimeSpan? timeToLife=null);
         public Task<CustomerBasket?> GetBasketAsync(string id);
-        public Task<bool> DeleteBasket(string id);
+        public Task<bool> DeleteBasketAsync(string id);
     }
 }

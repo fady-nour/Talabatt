@@ -14,7 +14,7 @@ namespace Presistence.Repositories
     public class BasketRepository(IConnectionMultiplexer _connection) : IBasketRepository
     {
         private readonly IDatabase _database=_connection.GetDatabase();
-        public async Task<CustomerBasket?> CraeteOrUpdateBasketAsync(CustomerBasket basket, TimeSpan? timeToLife )
+        public async Task<CustomerBasket?> CraeteOrUpdateBasketAsync(CustomerBasket basket, TimeSpan? timeToLife=null )
         {
             // must  convert into json
             var jsonbasket = JsonSerializer.Serialize(basket);
@@ -23,7 +23,7 @@ namespace Presistence.Repositories
             
         }
 
-        public async Task<bool> DeleteBasket(string id)
+        public async Task<bool> DeleteBasketAsync(string id)
         =>await _database.KeyDeleteAsync(id);
 
         public async Task<CustomerBasket?> GetBasketAsync(string id)

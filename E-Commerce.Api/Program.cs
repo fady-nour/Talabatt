@@ -26,7 +26,7 @@ namespace E_Commerce.Api
             builder.Services.AddInfrastructureService(builder.Configuration);
 
             //coreservice
-            builder.Services.AddCoreService();
+            builder.Services.AddCoreService(builder.Configuration);
             
             var app = builder.Build();
             await app.SeedDatabaseAsync();
@@ -41,10 +41,14 @@ namespace E_Commerce.Api
             }
 
             app.UseHttpsRedirection();
+          
+        
 
+            app.UseStaticFiles();
+            app.UseAuthentication();
+            app.UseAuthorization();
 
             app.MapControllers();
-            app.UseStaticFiles();
 
             app.Run();
         }

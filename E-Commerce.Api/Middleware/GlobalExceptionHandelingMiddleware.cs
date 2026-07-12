@@ -1,4 +1,5 @@
 ﻿using Domain.Exceptions;
+using Microsoft.AspNetCore.Http;
 using Shared.Modelerror;
 
 namespace E_Commerce.Api.Middleware
@@ -45,24 +46,34 @@ namespace E_Commerce.Api.Middleware
 
         private async Task HandleExceptionasync(HttpContext context, Exception ex)
         {
+            context.Response.ContentType = "application/json";
+            var response = new Errordetails
+            {
+               
+                ErrorMessage = ex.Message
+
+            };
             context.Response.StatusCode = ex switch
             {
                 NotFoundException => StatusCodes.Status404NotFound,
+                UnAuthorizedException =>StatusCodes.Status401Unauthorized,
+                ValidationException validationException=>HaddlevalidationError(validationException,response),
                 (_)=>StatusCodes.Status500InternalServerError
 
 
             };
-            context.Response.ContentType = "application/json";
-            var response = new Errordetails
-            {
-                StatusCode = context.Response.StatusCode,
-                ErrorMessage = ex.Message
-
-            }.ToString();
-            await context.Response.WriteAsync(response);
+           
+           response.StatusCode= context.Response.StatusCode  ;
+            await context.Response.WriteAsync(response.ToString());
            
 
             
+        }
+
+        private int HaddlevalidationError(ValidationException validationException, Errordetails response)
+        {
+           response.Errors=validationException.Errors;
+            return StatusCodes.Status400BadRequest;
         }
     }
 }

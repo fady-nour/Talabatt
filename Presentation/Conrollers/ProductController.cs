@@ -13,9 +13,8 @@ using System.Threading.Tasks;
 
 namespace Presentation.Conrollers
 {
-    [ApiController]
-    [Route("api/[controller]")]
-    public class ProductController(IServiceManager serviceManager) :ControllerBase
+  
+    public class ProductController(IServiceManager serviceManager) :ApiController
     {
         [HttpGet]
         public async Task<ActionResult<PaginatedResult<ProductResultDto>>> GetAllProductsAsync([FromQuery]ProductParameters parameters)
@@ -26,10 +25,7 @@ namespace Presentation.Conrollers
         [HttpGet("Types")]
         public async Task<ActionResult<IEnumerable<TypeResultDto>>> GetAllTypesAsync()
             => Ok(await serviceManager.ProductServices.GetAlltypeAsync());
-        [ProducesResponseType(typeof(ProductResultDto),StatusCodes.Status200OK)]
-        [ProducesResponseType(typeof(Errordetails), StatusCodes.Status404NotFound)]
-        [ProducesResponseType(typeof(Errordetails), StatusCodes.Status500InternalServerError)]
-        [ProducesResponseType(typeof(ValidationError), StatusCodes.Status400BadRequest)]
+        
         [HttpGet("{id}")]
         public async Task<ActionResult<ProductResultDto>> GetProductsByIdAsync(int id)
             =>Ok(await serviceManager.ProductServices.GetByIdProductAsync(id));
